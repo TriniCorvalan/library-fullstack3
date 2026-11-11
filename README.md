@@ -52,7 +52,7 @@ La imagen no incluye el wallet: en local se monta como volumen; en ECS se inyect
 ## Publicar la imagen en Amazon ECR
 
 El workflow `.github/workflows/publish-ecr.yml` corre los tests, construye la imagen y la publica en
-`622519216316.dkr.ecr.us-east-1.amazonaws.com/library` con el SHA del commit como tag (tags inmutables).
+`533267145144.dkr.ecr.us-east-1.amazonaws.com/library` con el SHA del commit como tag (tags inmutables).
 
 1. Inicia el laboratorio AWS Academy.
 2. En **Settings → Secrets and variables → Actions** de este repo configura:
@@ -62,5 +62,4 @@ El workflow `.github/workflows/publish-ecr.yml` corre los tests, construye la im
 3. Con secretos vigentes: push a `main` o a `prepare-ecr-ecs` dispara el workflow. El botón
    **Run workflow** en Actions solo aparece cuando este YAML ya está en la rama por defecto (`main`).
 
-Si tu cuenta Academy no es `622519216316`, cambia `AWS_ACCOUNT_ID` en el workflow. Este workflow solo
-publica la imagen; no crea servicios ECS. El deploy de la API se orquesta desde `library-ng`.
+Este workflow solo publica la imagen; no crea servicios ECS. El deploy de la API se orquesta desde `library-ng`.
