@@ -49,8 +49,8 @@ jobs:
           chmod +x docker-entrypoint.sh
           chmod +x ec2/deploy-api.sh ec2/deploy-to-instance.sh
           sh -n docker-entrypoint.sh
-          sh -n ec2/deploy-api.sh
-          sh -n ec2/deploy-to-instance.sh
+          bash -n ec2/deploy-api.sh
+          bash -n ec2/deploy-to-instance.sh
           test_dir="$(mktemp -d)"
           mkdir -p "$test_dir/bin"
           cat > "$test_dir/bin/java" <<'EOF'
