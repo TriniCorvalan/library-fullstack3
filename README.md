@@ -49,25 +49,43 @@ docker compose up --build
 
 O desde [`library-ng`](../library-ng) (`docker compose up --build`), que monta el mismo `.env` y wallet de este proyecto.
 
-La imagen no incluye el wallet: en local se monta como volumen; en ECS se inyectará `ORACLE_WALLET_BASE64`.
+La imagen no incluye el wallet: en local se monta como volumen; en AWS se descarga desde **S3**.
 
-## Publicar y desplegar en EC2
+## Despliegue AWS Academy (EC2)
 
-El workflow `.github/workflows/publish-ecr.yml` corre tests, publica la imagen en ECR (`library:<sha>`)
-y, si están las variables, la despliega en la EC2 por Systems Manager (`ec2/deploy-*.sh`).
+Camino soportado: **EC2 + Nginx + Docker vía SSM**, wallet en S3. La plantilla CloudFormation está en
+[`library-ng/ec2/library-ec2-stack.yml`](../library-ng/ec2/library-ec2-stack.yml). El playbook completo
+(orden de pasos, stack, S3, variables) está en el README de `library-ng`.
 
-**Secrets** (Actions): `AWS_ACCESS_KEY_ID`, `AWS_SECRET_ACCESS_KEY`, `AWS_SESSION_TOKEN`.
+**Alcance demo en AWS:** listado público `GET /books`. **`ms-usuarios` no se despliega**; login/JWT
+de escritura no aplica en la EC2.
 
-**Variables** (tras crear el stack en `library-ng`):
+### Secrets (este repo)
+
+| Nombre | Valor |
+|--------|--------|
+| `AWS_ACCESS_KEY_ID` | Access key temporal del lab |
+| `AWS_SECRET_ACCESS_KEY` | Secret key de la misma sesión |
+| `AWS_SESSION_TOKEN` | Session token de la misma sesión |
+
+Cuando caduquen, actualizá **los tres** en `library` y en `library-ng`.
+
+### Variables (este repo)
 
 | Variable | Valor |
 |----------|--------|
 | `AWS_REGION` | `us-east-1` (opcional) |
 | `AWS_ACCOUNT_ID` | `533267145144` (opcional) |
 | `EC2_INSTANCE_ID` | Output `InstanceId` del stack |
-| `ORACLE_CREDENTIALS_SECRET_ARN` | ARN del secreto JSON `DB_*` |
-| `ORACLE_WALLET_S3_BUCKET` | Bucket del wallet |
-| `ORACLE_WALLET_S3_KEY` | Clave S3 (ej. `Wallet.zip`) |
+| `ORACLE_CREDENTIALS_SECRET_ARN` | ARN del secreto JSON (`DB_URL`, `DB_USERNAME`, `DB_PASSWORD`) |
+| `ORACLE_WALLET_S3_BUCKET` | Output `WalletBucketName` |
+| `ORACLE_WALLET_S3_KEY` | Output `WalletObjectKey` (ej. `Wallet.zip`) |
 
-Push a `main` o `prepare-ecr-ecs` (o Run workflow). El job **deploy-ec2** falla hasta que exista la EC2
-y esas variables. La plantilla CloudFormation vive en `library-ng/ec2/` (paso siguiente del plan).
+### Orden
+
+1. Secreto Oracle + stack EC2 + wallet en S3 (ver README de `library-ng`).
+2. Variables/secrets arriba en este repo.
+3. Actions → **Test, publish and deploy API to EC2** (`main` o `prepare-ecr-ecs`).
+4. Después desplegá el frontend desde `library-ng`.
+
+Smoke del API: `http://IP_PUBLICA/books` debe devolver un JSON array.
