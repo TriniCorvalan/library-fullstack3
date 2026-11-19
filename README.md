@@ -51,17 +51,23 @@ O desde [`library-ng`](../library-ng) (`docker compose up --build`), que monta e
 
 La imagen no incluye el wallet: en local se monta como volumen; en ECS se inyectará `ORACLE_WALLET_BASE64`.
 
-## Publicar la imagen en Amazon ECR
+## Publicar y desplegar en EC2
 
-El workflow `.github/workflows/publish-ecr.yml` corre los tests, construye la imagen y la publica en
-`533267145144.dkr.ecr.us-east-1.amazonaws.com/library` con el SHA del commit como tag (tags inmutables).
+El workflow `.github/workflows/publish-ecr.yml` corre tests, publica la imagen en ECR (`library:<sha>`)
+y, si están las variables, la despliega en la EC2 por Systems Manager (`ec2/deploy-*.sh`).
 
-1. Inicia el laboratorio AWS Academy.
-2. En **Settings → Secrets and variables → Actions** de este repo configura:
-   - `AWS_ACCESS_KEY_ID`
-   - `AWS_SECRET_ACCESS_KEY`
-   - `AWS_SESSION_TOKEN`
-3. Con secretos vigentes: push a `main` o a `prepare-ecr-ecs` dispara el workflow. El botón
-   **Run workflow** en Actions solo aparece cuando este YAML ya está en la rama por defecto (`main`).
+**Secrets** (Actions): `AWS_ACCESS_KEY_ID`, `AWS_SECRET_ACCESS_KEY`, `AWS_SESSION_TOKEN`.
 
-Este workflow solo publica la imagen; no crea servicios ECS. El deploy de la API se orquesta desde `library-ng`.
+**Variables** (tras crear el stack en `library-ng`):
+
+| Variable | Valor |
+|----------|--------|
+| `AWS_REGION` | `us-east-1` (opcional) |
+| `AWS_ACCOUNT_ID` | `533267145144` (opcional) |
+| `EC2_INSTANCE_ID` | Output `InstanceId` del stack |
+| `ORACLE_CREDENTIALS_SECRET_ARN` | ARN del secreto JSON `DB_*` |
+| `ORACLE_WALLET_S3_BUCKET` | Bucket del wallet |
+| `ORACLE_WALLET_S3_KEY` | Clave S3 (ej. `Wallet.zip`) |
+
+Push a `main` o `prepare-ecr-ecs` (o Run workflow). El job **deploy-ec2** falla hasta que exista la EC2
+y esas variables. La plantilla CloudFormation vive en `library-ng/ec2/` (paso siguiente del plan).
