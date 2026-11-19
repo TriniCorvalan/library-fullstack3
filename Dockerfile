@@ -13,12 +13,11 @@ RUN ./mvnw -q -B clean package -DskipTests
 FROM eclipse-temurin:25-jre
 
 WORKDIR /app
-# Sin apt-get: evita fallos de DNS en Docker Desktop (ports.ubuntu.com).
-# jar (JDK) sirve para listar/extraer el ZIP del wallet en el entrypoint.
+# Sin apt-get: el wallet se descarga desde S3 en Java (OracleWalletBootstrap).
 RUN useradd --system --no-create-home appuser \
  && mkdir -p /app/wallet \
- && chown appuser:appuser /app/wallet
-COPY --from=build /opt/java/openjdk/bin/jar /usr/local/bin/jar
+ && chown appuser:appuser /app/wallet \
+ && chmod 0700 /app/wallet
 COPY --from=build /app/target/library-0.0.1-SNAPSHOT.jar /app/library.jar
 COPY docker-entrypoint.sh /app/docker-entrypoint.sh
 

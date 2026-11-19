@@ -1,6 +1,7 @@
 spring.application.name=library
 
-# Preferir variables de entorno (ver .env.example). Este archivo documenta las claves.
+# Preferir variables de entorno (ver .env.example).
+# DB_URL puede ser alias TNS o JDBC completo.
 spring.datasource.url=${DB_URL}
 spring.datasource.username=${DB_USERNAME}
 spring.datasource.password=${DB_PASSWORD}
