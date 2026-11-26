@@ -88,7 +88,7 @@ Cuando caduquen, actualizá **los tres** en `library` y en `library-ng`.
 ### Orden
 
 1. Secreto Oracle + stack EC2 + wallet en S3 (ver README de `library-ng`).
-2. Variables/secrets arriba en este repo; en `ms-usuarios`, variables `LIBRARY_*` (ver playbook de `library-ng`).
+2. Variables/secrets arriba en este repo; en `ms-usuarios`, `LIBRARY_EC2_INSTANCE_ID` (reutiliza las `ORACLE_*` ya documentadas ahí).
 3. Actions → **Test, publish and deploy API to EC2** (`main` o `prepare-ecr-ecs`).
 4. Repo `ms-usuarios` → deploy (job Library si `LIBRARY_EC2_INSTANCE_ID` está seteado).
 5. Después desplegá el frontend desde `library-ng`.
