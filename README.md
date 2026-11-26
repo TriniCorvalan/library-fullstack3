@@ -57,8 +57,12 @@ Camino soportado: **EC2 + Nginx + Docker vía SSM**, wallet en S3. La plantilla 
 [`library-ng/ec2/library-ec2-stack.yml`](../library-ng/ec2/library-ec2-stack.yml). El playbook completo
 (orden de pasos, stack, S3, variables) está en el README de `library-ng`.
 
-**Alcance demo en AWS:** listado público `GET /books`. **`ms-usuarios` no se despliega**; login/JWT
-de escritura no aplica en la EC2.
+**Alcance en AWS:** `GET /books` público; login/JWT de escritura vía una **segunda copia** de
+`ms-usuarios` en la misma EC2 (Nginx `/auth/` → `:8081`). Tertulia no se modifica: su deploy
+sigue usando `EC2_INSTANCE_ID` en el repo `ms-usuarios`.
+
+El secreto Oracle puede incluir `JWT_SECRET` (opcional). `deploy-api.sh` lo pasa al contenedor
+para alinearlo con `ms-usuarios`; si falta, ambos usan el mismo default.
 
 ### Secrets (este repo)
 
@@ -77,15 +81,16 @@ Cuando caduquen, actualizá **los tres** en `library` y en `library-ng`.
 | `AWS_REGION` | `us-east-1` (opcional) |
 | `AWS_ACCOUNT_ID` | `533267145144` (opcional) |
 | `EC2_INSTANCE_ID` | Output `InstanceId` del stack |
-| `ORACLE_CREDENTIALS_SECRET_ARN` | ARN del secreto JSON (`DB_URL`, `DB_USERNAME`, `DB_PASSWORD`) |
+| `ORACLE_CREDENTIALS_SECRET_ARN` | ARN del secreto JSON (`DB_URL`, `DB_USERNAME`, `DB_PASSWORD`, opcional `JWT_SECRET`) |
 | `ORACLE_WALLET_S3_BUCKET` | Output `WalletBucketName` |
 | `ORACLE_WALLET_S3_KEY` | Output `WalletObjectKey` (ej. `Wallet.zip`) |
 
 ### Orden
 
 1. Secreto Oracle + stack EC2 + wallet en S3 (ver README de `library-ng`).
-2. Variables/secrets arriba en este repo.
+2. Variables/secrets arriba en este repo; en `ms-usuarios`, variables `LIBRARY_*` (ver playbook de `library-ng`).
 3. Actions → **Test, publish and deploy API to EC2** (`main` o `prepare-ecr-ecs`).
-4. Después desplegá el frontend desde `library-ng`.
+4. Repo `ms-usuarios` → deploy (job Library si `LIBRARY_EC2_INSTANCE_ID` está seteado).
+5. Después desplegá el frontend desde `library-ng`.
 
 Smoke del API: `http://IP_PUBLICA/books` debe devolver un JSON array.

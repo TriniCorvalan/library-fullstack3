@@ -57,6 +57,12 @@ with open(sys.argv[1], "w", encoding="utf-8") as output:
         if not isinstance(value, str) or "\n" in value or "\r" in value:
             raise SystemExit(f"Secret is missing a valid {key} value.")
         output.write(f"{key}={value}\n")
+    jwt = secret.get("JWT_SECRET")
+    if isinstance(jwt, str) and jwt and "\n" not in jwt and "\r" not in jwt:
+        output.write(f"JWT_SECRET={jwt}\n")
+    else:
+        # Must match ms-usuarios default when the secret omits JWT_SECRET.
+        output.write("JWT_SECRET=ForoJwtSecretKey2026DuocFullstackIIIExp1Semana2Segura\n")
 ' "$env_file"
 printf 'AWS_REGION=%s\nORACLE_WALLET_S3_BUCKET=%s\nORACLE_WALLET_S3_KEY=%s\nTNS_ADMIN=/app/wallet\n' \
   "$region" "$wallet_bucket" "$wallet_key" >> "$env_file"
