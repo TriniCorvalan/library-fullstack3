@@ -15,8 +15,16 @@ concurrency:
   cancel-in-progress: false
 
 jobs:
+  sonarqube:
+    name: SonarQube quality gate
+    uses: ./.github/workflows/sonarqube.yml
+    permissions:
+      contents: read
+      id-token: write
+
   publish:
     name: Test and publish API image
+    needs: sonarqube
     if: >-
       github.event_name == 'workflow_dispatch' ||
       github.ref == 'refs/heads/main' ||
@@ -42,7 +50,7 @@ jobs:
           java-version: "25"
           cache: maven
 
-      - name: Run tests
+      - name: Run tests and check coverage
         run: |
           sed -i 's/\r$//' mvnw
           chmod +x mvnw
@@ -61,7 +69,11 @@ jobs:
           EOF
           chmod +x "$test_dir/bin/java"
           PATH="$test_dir/bin:$PATH" ./docker-entrypoint.sh
-          ./mvnw -B test
+          # Prefer curl: wget on some runners fails against Maven Central/Cloudflare
+          if command -v wget >/dev/null; then
+            sudo mv "$(command -v wget)" /usr/local/bin/wget.disabled
+          fi
+          ./mvnw -B clean verify
 
       - name: Configure AWS credentials
         uses: aws-actions/configure-aws-credentials@v6.3.0
