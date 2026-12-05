@@ -111,6 +111,14 @@ class BooksControllerTest {
 	}
 
 	@Test
+	void updateBookWithoutAuthReturnsUnauthorized() throws Exception {
+		mockMvc.perform(put("/books/1")
+						.contentType(APPLICATION_JSON)
+						.content(jsonMapper.writeValueAsString(book)))
+				.andExpect(status().isUnauthorized());
+	}
+
+	@Test
 	void updateBookWhenExistsReturnsOk() throws Exception {
 		when(bookService.updateBook(eq(1L), any(Book.class))).thenReturn(book);
 
@@ -136,6 +144,12 @@ class BooksControllerTest {
 				.andExpect(status().isNotFound())
 				.andExpect(jsonPath("$.error").value("Not found"))
 				.andExpect(jsonPath("$.message").value("Book not found"));
+	}
+
+	@Test
+	void deleteBookWithoutAuthReturnsUnauthorized() throws Exception {
+		mockMvc.perform(delete("/books/1"))
+				.andExpect(status().isUnauthorized());
 	}
 
 	@Test

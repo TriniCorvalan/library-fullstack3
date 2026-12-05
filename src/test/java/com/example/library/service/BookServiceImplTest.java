@@ -47,6 +47,12 @@ class BookServiceImplTest {
     }
 
     @Test
+    void testGetBookByIdWhenMissingReturnsNull() {
+        when(repository.findById(99L)).thenReturn(Optional.empty());
+        assertNull(service.getBookById(99L));
+    }
+
+    @Test
     void testCreateBook() {
         when(repository.save(book)).thenReturn(book);
         assertEquals(book, service.createBook(book));
