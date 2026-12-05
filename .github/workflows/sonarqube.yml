@@ -4,6 +4,7 @@ on:
   # On main, this workflow is called by publish-ecr.yml so the deployment
   # waits for (and is blocked by) the quality gate.
   workflow_call:
+  workflow_dispatch:
   pull_request:
     types: [opened, synchronize, reopened]
 
