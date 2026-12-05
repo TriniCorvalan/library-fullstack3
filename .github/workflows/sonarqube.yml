@@ -31,6 +31,11 @@ jobs:
         run: |
           sed -i 's/\r$//' mvnw
           chmod +x mvnw
+          # Prefer curl: wget on some runners fails against Maven Central/Cloudflare
+          # and mvnw does not fall back to curl when wget fails.
+          if command -v wget >/dev/null; then
+            sudo mv "$(command -v wget)" /usr/local/bin/wget.disabled
+          fi
           ./mvnw -B clean verify
 
       - name: Cache SonarQube packages
