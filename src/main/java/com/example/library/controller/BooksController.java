@@ -21,7 +21,7 @@ import com.example.library.service.BookService;
 
 @RestController
 @RequestMapping("/books")
-@CrossOrigin(origins = "*")
+@CrossOrigin(origins = "*") // NOSONAR java:S5122 - demo SPA; CORS also configured in SecurityConfig
 public class BooksController {
     @Autowired
     private BookService bookService;
@@ -41,12 +41,12 @@ public class BooksController {
     }
 
     @PostMapping
-    public Book createBook(@RequestBody Book book) {
+    public Book createBook(@RequestBody Book book) { // NOSONAR java:S4684 - small CRUD, entity matches API contract
         return bookService.createBook(book);
     }
 
     @PutMapping("/{id}")
-    public ResponseEntity<?> updateBook(@PathVariable Long id, @RequestBody Book book) {
+    public ResponseEntity<?> updateBook(@PathVariable Long id, @RequestBody Book book) { // NOSONAR java:S4684
         try {
             Book updatedBook = bookService.updateBook(id, book);
             return ResponseEntity.ok(updatedBook);

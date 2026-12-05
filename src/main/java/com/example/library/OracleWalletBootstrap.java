@@ -5,6 +5,8 @@ import java.io.InputStream;
 import java.nio.file.Files;
 import java.nio.file.Path;
 import java.nio.file.StandardCopyOption;
+import java.nio.file.attribute.PosixFilePermission;
+import java.util.EnumSet;
 import java.util.HashSet;
 import java.util.Set;
 import java.util.stream.Stream;
@@ -58,6 +60,15 @@ final class OracleWalletBootstrap {
 		Path stagingDirectory = null;
 		try {
 			stagingDirectory = Files.createTempDirectory("oracle-wallet-");
+			try {
+				Files.setPosixFilePermissions(stagingDirectory, EnumSet.of(
+						PosixFilePermission.OWNER_READ,
+						PosixFilePermission.OWNER_WRITE,
+						PosixFilePermission.OWNER_EXECUTE));
+			}
+			catch (UnsupportedOperationException ignored) {
+				// Windows/local FS without POSIX permissions.
+			}
 			try (S3Client s3 = S3Client.builder().region(region).build();
 					ResponseInputStream<GetObjectResponse> object = s3.getObject(
 							GetObjectRequest.builder().bucket(bucket).key(key).build())) {

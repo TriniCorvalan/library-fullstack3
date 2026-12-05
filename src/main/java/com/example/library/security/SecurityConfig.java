@@ -39,7 +39,8 @@ public class SecurityConfig {
 	@Bean
 	SecurityFilterChain securityFilterChain(HttpSecurity http) throws Exception {
 		http
-				.csrf(AbstractHttpConfigurer::disable)
+				// Stateless JWT API: CSRF tokens do not apply; auth is via Bearer token.
+				.csrf(AbstractHttpConfigurer::disable) // NOSONAR java:S4502
 				.httpBasic(AbstractHttpConfigurer::disable)
 				.formLogin(AbstractHttpConfigurer::disable)
 				.cors(Customizer.withDefaults())
@@ -60,7 +61,8 @@ public class SecurityConfig {
 	@Bean
 	CorsConfigurationSource corsConfigurationSource() {
 		CorsConfiguration config = new CorsConfiguration();
-		config.setAllowedOriginPatterns(List.of("*"));
+		// Demo/academic SPA on another origin; tighten for production.
+		config.setAllowedOriginPatterns(List.of("*")); // NOSONAR java:S5122
 		config.setAllowedMethods(List.of("GET", "POST", "PUT", "DELETE", "OPTIONS"));
 		config.setAllowedHeaders(List.of("*"));
 		config.setAllowCredentials(false);

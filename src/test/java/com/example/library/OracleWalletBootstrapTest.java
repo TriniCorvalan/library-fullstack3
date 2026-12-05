@@ -1,5 +1,6 @@
 package com.example.library;
 
+import static org.junit.jupiter.api.Assertions.assertDoesNotThrow;
 import static org.junit.jupiter.api.Assertions.assertEquals;
 import static org.junit.jupiter.api.Assertions.assertFalse;
 import static org.junit.jupiter.api.Assertions.assertNotNull;
@@ -56,10 +57,11 @@ class OracleWalletBootstrapTest {
 	@Test
 	void rejectsArchiveWithPathTraversal() throws IOException {
 		Path stagingDirectory = Files.createDirectory(tempDirectory.resolve("staging"));
-
-		assertThrows(IOException.class, () -> OracleWalletBootstrap.extractWallet(walletArchive(Map.of(
+		var archive = walletArchive(Map.of(
 				"tnsnames.ora", "wallet connection",
-				"../escaped.txt", "outside")), stagingDirectory));
+				"../escaped.txt", "outside"));
+
+		assertThrows(IOException.class, () -> OracleWalletBootstrap.extractWallet(archive, stagingDirectory));
 
 		assertFalse(Files.exists(tempDirectory.resolve("escaped.txt")));
 	}
@@ -67,9 +69,9 @@ class OracleWalletBootstrapTest {
 	@Test
 	void rejectsArchiveWithoutRootLevelTnsNames() throws IOException {
 		Path stagingDirectory = Files.createDirectory(tempDirectory.resolve("staging"));
+		var archive = walletArchive(Map.of("nested/tnsnames.ora", "wallet connection"));
 
-		assertThrows(IOException.class, () -> OracleWalletBootstrap.extractWallet(walletArchive(Map.of(
-				"nested/tnsnames.ora", "wallet connection")), stagingDirectory));
+		assertThrows(IOException.class, () -> OracleWalletBootstrap.extractWallet(archive, stagingDirectory));
 	}
 
 	@Test
@@ -80,8 +82,8 @@ class OracleWalletBootstrapTest {
 	}
 
 	@Test
-	void skipsLoadWhenWalletEnvIsAbsent() throws Exception {
-		cleanEnvironment().execute(OracleWalletBootstrap::loadFromEnvironment);
+	void skipsLoadWhenWalletEnvIsAbsent() {
+		assertDoesNotThrow(() -> cleanEnvironment().execute(OracleWalletBootstrap::loadFromEnvironment));
 	}
 
 	@Test

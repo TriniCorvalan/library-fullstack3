@@ -82,13 +82,14 @@ if [[ ! "$public_ip" =~ ^([0-9]{1,3}\.){3}[0-9]{1,3}$ ]]; then
 fi
 
 if [[ "$component" == frontend ]]; then
+  # Demo EC2 endpoint is HTTP-only (no TLS in Academy stack).
   curl --fail --silent --show-error --retry 12 --retry-all-errors --retry-delay 5 \
-    --max-time 10 "http://${public_ip}/" --output /dev/null
+    --max-time 10 "http://${public_ip}/" --output /dev/null # NOSONAR
   echo "EC2 smoke test passed: frontend HTTP 200."
 else
   response_file="${RUNNER_TEMP:-/tmp}/books-response.json"
   curl --fail --silent --show-error --retry 12 --retry-all-errors --retry-delay 5 \
-    --max-time 10 "http://${public_ip}/books" --output "$response_file"
+    --max-time 10 "http://${public_ip}/books" --output "$response_file" # NOSONAR
   python3 - "$response_file" <<'PY'
 import json
 import sys
